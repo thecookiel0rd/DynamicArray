@@ -4,6 +4,14 @@
 #include <stdexcept>
 #include <string>
 #include <typeinfo>
+#include <utility>
+#include <vector>
+
+void consume_by_value(DynamicArray<int> arr) {
+  std::cout << "  [consume_by_value] size = " << arr.size()
+            << ", data ptr = " << static_cast<const void *>(arr.begin())
+            << ", data = " << arr << std::endl;
+}
 
 int main() {
 
@@ -299,6 +307,82 @@ int main() {
 
   std::cout << "Modified array: " << loop_arr << std::endl;
 
+  // Часть 5: Правило пяти (operator=, move-конструктор, move-оператор присваивания)
+  std::cout << "\n=== Part 5.1: Copy assignment (operator=), self-assignment, chaining ===\n";
+  DynamicArray<int> assign_src(3);
+  assign_src[0] = 7;
+  assign_src[1] = 14;
+  assign_src[2] = 21;
+
+  DynamicArray<int> assign_a(1);
+  DynamicArray<int> assign_b(2);
+  assign_a = assign_b = assign_src;
+  assign_a = assign_a; // самоприсваивание
+  std::cout << "assign_a: " << assign_a << ", assign_b: " << assign_b << std::endl;
+
+  std::cout << "\n=== Part 5.2-5.4: Before and after std::move (by value & container) ===\n";
+  DynamicArray<int> src(4);
+  src[0] = 11;
+  src[1] = 22;
+  src[2] = 33;
+  src[3] = 44;
+
+  std::cout << "Original src: size = " << src.size()
+            << ", data ptr = " << static_cast<const void *>(src.begin())
+            << ", data = " << src << std::endl;
+
+  std::cout << "1) Passing to function by value BEFORE move (copy):\n";
+  consume_by_value(src);
+  std::cout << "After copy call, src: size = " << src.size()
+            << ", data ptr = " << static_cast<const void *>(src.begin())
+            << ", data = " << src << std::endl;
+
+  std::cout << "2) Passing to function by value WITH std::move (pointer transfer):\n";
+  consume_by_value(std::move(src));
+  std::cout << "After move call, src: size = " << src.size()
+            << ", data ptr = " << static_cast<const void *>(src.begin())
+            << ", data = " << src << std::endl;
+
+  std::cout << "3) Pushing into std::vector (copy vs std::move):\n";
+  DynamicArray<int> vec_item(3);
+  vec_item[0] = 1;
+  vec_item[1] = 2;
+  vec_item[2] = 3;
+  std::cout << "vec_item before push_back: ptr = "
+            << static_cast<const void *>(vec_item.begin()) << std::endl;
+
+  std::vector<DynamicArray<int>> container;
+  container.reserve(2);
+  container.push_back(vec_item); // копирование
+  std::cout << "container[0] (copied): ptr = "
+            << static_cast<const void *>(container[0].begin())
+            << ", vec_item ptr = " << static_cast<const void *>(vec_item.begin())
+            << std::endl;
+
+  container.push_back(std::move(vec_item)); // перемещение
+  std::cout << "container[1] (moved):  ptr = "
+            << static_cast<const void *>(container[1].begin())
+            << ", vec_item after move: size = " << vec_item.size()
+            << ", ptr = " << static_cast<const void *>(vec_item.begin())
+            << std::endl;
+
+  std::cout << "4) Move assignment operator:\n";
+  DynamicArray<int> move_target(2);
+  move_target[0] = -1;
+  move_target[1] = -2;
+  DynamicArray<int> move_source(3);
+  move_source[0] = 50;
+  move_source[1] = 60;
+  move_source[2] = 70;
+  std::cout << "move_source before move=: ptr = "
+            << static_cast<const void *>(move_source.begin()) << std::endl;
+  move_target = std::move(move_source);
+  std::cout << "move_target after move=:  ptr = "
+            << static_cast<const void *>(move_target.begin())
+            << ", data = " << move_target << std::endl;
+  std::cout << "move_source after move=:  size = " << move_source.size()
+            << ", ptr = " << static_cast<const void *>(move_source.begin())
+            << std::endl;
 
   return 0;
 }
