@@ -55,6 +55,8 @@ public:
   explicit DynamicArray(std::size_t size);
   DynamicArray(const DynamicArray &other);
   DynamicArray &operator=(const DynamicArray &other);
+  DynamicArray(DynamicArray &&other) noexcept;
+  DynamicArray &operator=(DynamicArray &&other) noexcept;
   ~DynamicArray();
 
   std::size_t size() const;
@@ -199,6 +201,25 @@ DynamicArray<T> &DynamicArray<T>::operator=(const DynamicArray<T> &other) {
     delete[] data_;
     data_ = new_data;
     size_ = other.size_;
+  }
+  return *this;
+}
+
+template <typename T>
+DynamicArray<T>::DynamicArray(DynamicArray<T> &&other) noexcept
+    : size_(other.size_), data_(other.data_) {
+  other.size_ = 0;
+  other.data_ = nullptr;
+}
+
+template <typename T>
+DynamicArray<T> &DynamicArray<T>::operator=(DynamicArray<T> &&other) noexcept {
+  if (this != &other) {
+    delete[] data_;
+    data_ = other.data_;
+    size_ = other.size_;
+    other.data_ = nullptr;
+    other.size_ = 0;
   }
   return *this;
 }
